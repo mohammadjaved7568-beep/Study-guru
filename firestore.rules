@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['English', 'Hindi', 'Hinglish', 'Urdu'];
+    }
+
+    function isValidLength(len) {
+      return len in ['Short', 'Medium', 'Detailed'];
+    }
+
+    function isStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.studentClass is string && data.studentClass.size() >= 1 && data.studentClass.size() <= 40 &&
+             data.board is string && data.board.size() >= 1 && data.board.size() <= 40 &&
+             isValidLanguage(data.preferredLanguage) &&
+             isValidLength(data.explanationLength) &&
+             data.darkMode is bool &&
+             data.ttsEnabled is bool &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 10 && data.dailyGoalMinutes <= 600 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650;
+    }
+
+    function isValidSubject(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.colorHex is string && data.colorHex.size() >= 1 && data.colorHex.size() <= 16 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 30 &&
+             data.totalChapters is int && data.totalChapters >= 1 && data.totalChapters <= 100 &&
+             data.completedChapters is int && data.completedChapters >= 0 && data.completedChapters <= 100 &&
+             (!('targetGrade' in data) || (data.targetGrade is string && data.targetGrade.size() <= 20));
+    }
+
+    function isValidStudyMaterial(data, userId) {
+      return data.userId == userId &&
+             (!('subjectId' in data) || (data.subjectId is string && data.subjectId.size() <= 128)) &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 60 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 120 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.sourceType in ['PHOTO', 'TEXT', 'HANDWRITTEN', 'QUESTION_PAPER'] &&
+             isValidLanguage(data.language) &&
+             isValidLength(data.explanationLength) &&
+             data.extractedSummary is string && data.extractedSummary.size() <= 12000 &&
+             data.stepByStepLesson is string && data.stepByStepLesson.size() <= 24000 &&
+             isStringList(data.importantPoints, 30) &&
+             isStringList(data.realLifeExamples, 15) &&
+             isStringList(data.formulasAndTerms, 30) &&
+             (!('diagramGuide' in data) || (data.diagramGuide is string && data.diagramGuide.size() <= 4000)) &&
+             (!('imagePreviewBase64' in data) || (data.imagePreviewBase64 is string && data.imagePreviewBase64.size() <= 350000)) &&
+             data.completed is bool;
+    }
+
+    function isValidSmartNote(data, userId) {
+      return data.userId == userId &&
+             (!('materialId' in data) || (data.materialId is string && data.materialId.size() <= 128)) &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 60 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 120 &&
+             data.noteType in ['SHORT_NOTES', 'DEFINITIONS', 'FORMULAS', 'KEY_POINTS', 'QA_FORMAT', 'REVISION_SHEET', 'FLASHCARDS', 'CHAPTER_SUMMARY'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 24000 &&
+             (!('flashcardsJson' in data) || (data.flashcardsJson is string && data.flashcardsJson.size() <= 24000)) &&
+             data.handwritingFriendly is bool &&
+             data.pinned is bool;
+    }
+
+    function isValidTestAttempt(data, userId) {
+      return data.userId == userId &&
+             data.mode in ['PRACTICE_TEST', 'QUIZ_COMPETITION', 'EXAM_PREP'] &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 60 &&
+             data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 120 &&
+             data.difficulty in ['Easy', 'Medium', 'Hard'] &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 100 &&
+             data.earnedMarks is int && data.earnedMarks >= 0 && data.earnedMarks <= 500 &&
+             data.totalMarks is int && data.totalMarks >= 1 && data.totalMarks <= 500 &&
+             data.accuracyPercent is int && data.accuracyPercent >= 0 && data.accuracyPercent <= 100 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 36000 &&
+             isStringList(data.weakTopics, 20) &&
+             data.reviewSummary is string && data.reviewSummary.size() <= 12000;
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.userId == userId &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.taskType in ['DAILY_SLOT', 'EXAM_DATE', 'REVISION', 'GOAL'] &&
+             data.scheduledDate is string && data.scheduledDate.size() >= 1 && data.scheduledDate.size() <= 30 &&
+             data.scheduledTime is string && data.scheduledTime.size() <= 20 &&
+             data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 600 &&
+             data.reminderEnabled is bool &&
+             data.completed is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+    }
+
+    function isValidTeacherMessage(data, userId) {
+      return data.userId == userId &&
+             data.role in ['user', 'teacher'] &&
+             data.subjectName is string && data.subjectName.size() >= 1 && data.subjectName.size() <= 60 &&
+             isValidLanguage(data.language) &&
+             isValidLength(data.explanationLength) &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 24000 &&
+             data.hasAttachment is bool;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'studentClass', 'board', 'preferredLanguage', 'explanationLength', 'darkMode', 'ttsEnabled', 'dailyGoalMinutes', 'streakDays', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'studentClass', 'board', 'preferredLanguage', 'explanationLength', 'darkMode', 'ttsEnabled', 'dailyGoalMinutes', 'streakDays', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidStudentProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidStudentProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'studentClass', 'board', 'preferredLanguage', 'explanationLength', 'darkMode', 'ttsEnabled', 'dailyGoalMinutes', 'streakDays', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /subjects/{subjectId} {
+        allow get: if isOwner(userId) && isValidId(subjectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(subjectId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'colorHex', 'iconKey', 'totalChapters', 'completedChapters', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'colorHex', 'iconKey', 'totalChapters', 'completedChapters', 'targetGrade', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidSubject(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(subjectId) &&
+                         isValidSubject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'colorHex', 'iconKey', 'totalChapters', 'completedChapters', 'targetGrade', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(subjectId);
+      }
+
+      match /materials/{materialId} {
+        allow get: if isOwner(userId) && isValidId(materialId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(materialId) &&
+                         incoming().keys().hasAll(['userId', 'subjectName', 'chapterTitle', 'title', 'sourceType', 'language', 'explanationLength', 'extractedSummary', 'stepByStepLesson', 'importantPoints', 'realLifeExamples', 'formulasAndTerms', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subjectId', 'subjectName', 'chapterTitle', 'title', 'sourceType', 'language', 'explanationLength', 'extractedSummary', 'stepByStepLesson', 'importantPoints', 'realLifeExamples', 'formulasAndTerms', 'diagramGuide', 'imagePreviewBase64', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidStudyMaterial(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(materialId) &&
+                         isValidStudyMaterial(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subjectId', 'subjectName', 'chapterTitle', 'title', 'language', 'explanationLength', 'extractedSummary', 'stepByStepLesson', 'importantPoints', 'realLifeExamples', 'formulasAndTerms', 'diagramGuide', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(materialId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'subjectName', 'chapterTitle', 'noteType', 'title', 'content', 'handwritingFriendly', 'pinned', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'materialId', 'subjectName', 'chapterTitle', 'noteType', 'title', 'content', 'flashcardsJson', 'handwritingFriendly', 'pinned', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidSmartNote(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidSmartNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subjectName', 'chapterTitle', 'noteType', 'title', 'content', 'flashcardsJson', 'handwritingFriendly', 'pinned', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /testAttempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll(['userId', 'mode', 'subjectName', 'chapterTitle', 'difficulty', 'totalQuestions', 'correctCount', 'earnedMarks', 'totalMarks', 'accuracyPercent', 'durationSeconds', 'weakTopics', 'reviewSummary', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mode', 'subjectName', 'chapterTitle', 'difficulty', 'totalQuestions', 'correctCount', 'earnedMarks', 'totalMarks', 'accuracyPercent', 'durationSeconds', 'weakTopics', 'reviewSummary', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidTestAttempt(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+
+      match /studyTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'subjectName', 'title', 'taskType', 'scheduledDate', 'scheduledTime', 'durationMinutes', 'reminderEnabled', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subjectName', 'title', 'taskType', 'scheduledDate', 'scheduledTime', 'durationMinutes', 'reminderEnabled', 'completed', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidStudyTask(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidStudyTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subjectName', 'title', 'taskType', 'scheduledDate', 'scheduledTime', 'durationMinutes', 'reminderEnabled', 'completed', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /chatMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'role', 'subjectName', 'language', 'explanationLength', 'text', 'hasAttachment', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'role', 'subjectName', 'language', 'explanationLength', 'text', 'hasAttachment', 'createdAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidTeacherMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

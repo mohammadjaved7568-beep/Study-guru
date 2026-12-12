@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Student academic profile and learning preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Student display name" },
+        "studentClass": { "type": "string", "description": "Class or grade level (e.g. Class 10)" },
+        "board": { "type": "string", "description": "Curriculum or board (e.g. CBSE, ICSE)" },
+        "preferredLanguage": { "type": "string", "enum": ["English", "Hindi", "Hinglish", "Urdu"] },
+        "explanationLength": { "type": "string", "enum": ["Short", "Medium", "Detailed"] },
+        "darkMode": { "type": "boolean", "description": "Whether dark theme is active" },
+        "ttsEnabled": { "type": "boolean", "description": "Whether read-aloud TTS is enabled" },
+        "dailyGoalMinutes": { "type": "integer", "description": "Daily study goal in minutes" },
+        "streakDays": { "type": "integer", "description": "Current study streak in days" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "studentClass", "board", "preferredLanguage", "explanationLength", "darkMode", "ttsEnabled", "dailyGoalMinutes", "streakDays", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "School subject tracked by the student",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "totalChapters": { "type": "integer" },
+        "completedChapters": { "type": "integer" },
+        "targetGrade": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "colorHex", "iconKey", "totalChapters", "completedChapters", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Uploaded textbook page, handwritten note, or study material with AI lesson breakdown",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["PHOTO", "TEXT", "HANDWRITTEN", "QUESTION_PAPER"] },
+        "language": { "type": "string", "enum": ["English", "Hindi", "Hinglish", "Urdu"] },
+        "explanationLength": { "type": "string", "enum": ["Short", "Medium", "Detailed"] },
+        "extractedSummary": { "type": "string" },
+        "stepByStepLesson": { "type": "string" },
+        "importantPoints": { "type": "array" },
+        "realLifeExamples": { "type": "array" },
+        "formulasAndTerms": { "type": "array" },
+        "diagramGuide": { "type": "string" },
+        "imagePreviewBase64": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectName", "chapterTitle", "title", "sourceType", "language", "explanationLength", "extractedSummary", "stepByStepLesson", "importantPoints", "realLifeExamples", "formulasAndTerms", "completed", "createdAt", "updatedAt"]
+    },
+    "SmartNote": {
+      "title": "SmartNote",
+      "description": "AI-generated or user-saved study notes, formulas, flashcards, and revision sheets",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "materialId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "noteType": { "type": "string", "enum": ["SHORT_NOTES", "DEFINITIONS", "FORMULAS", "KEY_POINTS", "QA_FORMAT", "REVISION_SHEET", "FLASHCARDS", "CHAPTER_SUMMARY"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "flashcardsJson": { "type": "string" },
+        "handwritingFriendly": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectName", "chapterTitle", "noteType", "title", "content", "handwritingFriendly", "pinned", "createdAt", "updatedAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Completed practice test, quiz competition, or exam prep attempt",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["PRACTICE_TEST", "QUIZ_COMPETITION", "EXAM_PREP"] },
+        "subjectName": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"] },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "earnedMarks": { "type": "integer" },
+        "totalMarks": { "type": "integer" },
+        "accuracyPercent": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "weakTopics": { "type": "array" },
+        "reviewSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "subjectName", "chapterTitle", "difficulty", "totalQuestions", "correctCount", "earnedMarks", "totalMarks", "accuracyPercent", "durationSeconds", "weakTopics", "reviewSummary", "createdAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Daily timetable slot, goal, revision task, or exam date",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "title": { "type": "string" },
+        "taskType": { "type": "string", "enum": ["DAILY_SLOT", "EXAM_DATE", "REVISION", "GOAL"] },
+        "scheduledDate": { "type": "string" },
+        "scheduledTime": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "reminderEnabled": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectName", "title", "taskType", "scheduledDate", "scheduledTime", "durationMinutes", "reminderEnabled", "completed", "createdAt", "updatedAt"]
+    },
+    "TeacherMessage": {
+      "title": "TeacherMessage",
+      "description": "Persisted Personal AI Teacher conversation turn",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "teacher"] },
+        "subjectName": { "type": "string" },
+        "language": { "type": "string", "enum": ["English", "Hindi", "Hinglish", "Urdu"] },
+        "explanationLength": { "type": "string", "enum": ["Short", "Medium", "Detailed"] },
+        "text": { "type": "string" },
+        "hasAttachment": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "subjectName", "language", "explanationLength", "text", "hasAttachment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Student academic profile and settings"
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Student subjects and chapter progress"
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Uploaded study materials and AI step-by-step lessons"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SmartNote" },
+      "description": "Saved smart notes, formulas, and flashcards"
+    },
+    "/users/{userId}/testAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Completed test and quiz attempts for performance analytics"
+    },
+    "/users/{userId}/studyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Study planner timetable slots, exam dates, and goals"
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/TeacherMessage" },
+      "description": "Personal AI Teacher Q&A history"
+    }
+  }
+}

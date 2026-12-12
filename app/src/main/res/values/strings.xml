@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">StudyGuru</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_tagline">Your Personal AI Teacher for Every Subject &amp; Exam</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_upload">Upload Material</string>
+    <string name="nav_teacher">AI Teacher</string>
+    <string name="nav_subjects">My Subjects</string>
+    <string name="nav_tests">Practice Tests</string>
+    <string name="nav_exam_prep">Exam Prep</string>
+    <string name="nav_notes">My Notes</string>
+    <string name="nav_planner">Study Planner</string>
+    <string name="nav_progress">Progress Report</string>
+    <string name="nav_settings">Settings</string>
+</resources>
